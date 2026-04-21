@@ -149,3 +149,84 @@ curl -X POST http://localhost:8787/sms \
 - Secrets and local environment values are included in this snapshot because the repository was requested to be pushed exactly as-is.
 - The workspace contains embedded source trees that originally came from separate repositories.
 
+## Login UI customization options
+
+You have two main paths for changing the ZITADEL login experience.
+
+### 1. Customize the hosted ZITADEL login
+
+Use this if you want to keep ZITADEL's built-in login page and just change branding.
+
+Go to:
+
+```text
+http://localhost/ui/console/settings
+```
+
+Then in Default settings you can change:
+
+- logo
+- icon
+- colors
+- font
+- hide watermark
+- hide loginname suffix
+- login behavior like external IdP allowed, register allowed, etc.
+
+Docs:
+
+- Default settings / branding: https://zitadel.com/docs/guides/manage/console/default-settings
+- Hosted login overview: https://zitadel.com/docs/guides/integrate/login/hosted-login
+
+Important:
+
+- Hosted Login V2 branding is supported
+- texts in Hosted Login V2 cannot currently be fully customized from the console
+- layout is still ZITADEL's layout, not fully your own
+
+This path is best if you want:
+
+- quick branding
+- no custom auth UI code
+- ZITADEL-managed login UX
+
+### 2. Build your own custom login page in this React app
+
+Use this if you want full control over:
+
+- layout
+- graphics
+- animations
+- wording
+- step order
+
+ZITADEL supports a custom login UI using OIDC and session APIs.
+
+Docs:
+
+- Custom login UI with OIDC: https://zitadel.com/docs/guides/integrate/login-ui/oidc-standard
+- Login app concept: https://zitadel.com/docs/guides/integrate/login-ui/login-app
+
+High-level flow:
+
+1. Your app starts auth
+2. You proxy or initiate the OIDC auth request
+3. Your custom UI collects username/password, IdP choice, and MFA
+4. You create or update a ZITADEL session
+5. You finalize the auth request
+6. Redirect back to your app callback
+
+For the current React app:
+
+Right now `zitadel-react/src/App.tsx` uses the hosted flow through `zitadel.authorize()`.
+
+If you want a fully custom login page, you would stop relying on the hosted page as the main UI and instead build your own React login screen, then connect it to ZITADEL's login, session, and OIDC APIs.
+
+### Which one should you choose?
+
+- If you only want branding changes: hosted login customization
+- If you want a fully redesigned page: custom login UI
+
+Recommendation:
+
+For this project, start with hosted branding first because it is much faster. If you later want a unique design, then build a custom login page in `zitadel-react`.
